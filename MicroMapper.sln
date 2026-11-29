@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroMapper", "src\MicroMapper\MicroMapper.csproj", "{A5BC2A53-1A9C-4B4E-A295-2A9AB9716E41}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroMapper.Generator", "src\MicroMapper.Generator\MicroMapper.Generator.csproj", "{6739483C-5149-48D9-9F79-789DB1C6B1AA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroMapper.Sample", "samples\MicroMapper.Sample\MicroMapper.Sample.csproj", "{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A5BC2A53-1A9C-4B4E-A295-2A9AB9716E41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A5BC2A53-1A9C-4B4E-A295-2A9AB9716E41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A5BC2A53-1A9C-4B4E-A295-2A9AB9716E41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A5BC2A53-1A9C-4B4E-A295-2A9AB9716E41}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6739483C-5149-48D9-9F79-789DB1C6B1AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6739483C-5149-48D9-9F79-789DB1C6B1AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6739483C-5149-48D9-9F79-789DB1C6B1AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6739483C-5149-48D9-9F79-789DB1C6B1AA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
