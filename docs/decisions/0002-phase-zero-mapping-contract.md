@@ -28,9 +28,10 @@ The generated implementation is ordinary C# and uses direct property access and 
 
 - The strict unmapped-property rule prevents silent data loss but may be verbose for DTOs with many destination defaults. The sample uses `MapIgnore` to make that intent visible.
 - Constructor parameter matching and destination property matching need broader coverage before this becomes a stable API. The prototype currently favors simple public property/constructor shapes.
-- The generator references Roslyn assemblies from the installed SDK to avoid introducing package dependencies during the prototype. This is a local development arrangement, not yet a publishable analyzer package contract.
-- The generator currently targets .NET 10. Its analyzer host compatibility and package layout remain Phase 0 decisions; verify in supported Visual Studio and command-line builds before release.
-- Diagnostics and generated output require dedicated test coverage before this contract can be considered production-ready.
+- The generator targets .NET 10 and references Roslyn 5.9 privately for compilation. This deliberately limits the prototype to .NET 10 compiler hosts; `RS1041` is suppressed for that explicit choice. Its package places the generator assembly under `analyzers/dotnet/cs`; generated applications do not receive Roslyn as a runtime dependency. Support for older compiler hosts is not claimed.
+- The first diagnostic tests compile consumer snippets with the generator and check generated compilation and key errors. This is initial coverage, not a complete diagnostic catalogue or a production compatibility matrix.
+- Analyzer loading in supported Visual Studio versions and package consumption from a packed NuGet package still need explicit validation.
+- The generator target framework and Roslyn package version jointly limit compatible compiler hosts. Supporting additional hosts requires separate compatibility testing and a deliberate target-framework decision.
 
 ## Revisit when
 

@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -62,20 +61,23 @@ public sealed class MapperGenerator : IIncrementalGenerator
 
         generated.Append(AccessibilityText(mapper.DeclaredAccessibility)).Append(" static partial class ")
             .Append(Escape(mapper.Name)).AppendLine().AppendLine("{");
+        var hasGeneratedMethod = false;
         foreach (var method in mapper.GetMembers().OfType<IMethodSymbol>().Where(static m => m.IsPartialDefinition))
-            GenerateMethod(context, mapper, method, compilation, generated);
+            hasGeneratedMethod |= GenerateMethod(context, method, compilation, generated);
+        if (!hasGeneratedMethod)
+            return;
         generated.AppendLine("}");
 
         context.AddSource(HintName(mapper), SourceText.From(generated.ToString(), Encoding.UTF8));
     }
 
-    private static void GenerateMethod(SourceProductionContext context, INamedTypeSymbol mapper, IMethodSymbol method, Compilation compilation, StringBuilder output)
+    private static bool GenerateMethod(SourceProductionContext context, IMethodSymbol method, Compilation compilation, StringBuilder output)
     {
         if (!method.IsStatic || method.TypeParameters.Length != 0 || method.Parameters.Length != 1 || method.ReturnsVoid || method.ReturnsByRef || method.Parameters[0].RefKind != RefKind.None ||
             method.Parameters[0].Type is not INamedTypeSymbol sourceType || method.ReturnType is not INamedTypeSymbol destinationType)
         {
             context.ReportDiagnostic(Diagnostic.Create(InvalidMethod, method.Locations.FirstOrDefault(), method.Name));
-            return;
+            return false;
         }
 
         var sourceProperties = sourceType.GetMembers().OfType<IPropertySymbol>()
@@ -97,11 +99,13 @@ public sealed class MapperGenerator : IIncrementalGenerator
             if (name == MapPropertyAttributeName && attribute.ConstructorArguments.Length == 2 &&
                 attribute.ConstructorArguments[0].Value is string source && attribute.ConstructorArguments[1].Value is string destination)
             {
-                if (!explicitRules.TryAdd(destination, source) || ignores.Contains(destination))
+                if (explicitRules.ContainsKey(destination) || ignores.Contains(destination))
                 {
                     context.ReportDiagnostic(Diagnostic.Create(InvalidRule, method.Locations.FirstOrDefault(), destination));
                     invalidRules = true;
                 }
+                else
+                    explicitRules.Add(destination, source);
             }
             else if (name == MapIgnoreAttributeName && attribute.ConstructorArguments.Length == 1 && attribute.ConstructorArguments[0].Value is string ignored)
             {
@@ -114,6 +118,7 @@ public sealed class MapperGenerator : IIncrementalGenerator
         }
 
         var rules = new Dictionary<string, string>(StringComparer.Ordinal);
+        var hasUnmappedProperties = false;
         foreach (var property in destinationProperties)
         {
             if (ignores.Contains(property.Name))
@@ -122,7 +127,10 @@ public sealed class MapperGenerator : IIncrementalGenerator
             if (sourceProperties.TryGetValue(sourceName, out var sourceProperty))
                 rules[property.Name] = sourceName;
             else
+            {
                 context.ReportDiagnostic(Diagnostic.Create(Unmapped, property.Locations.FirstOrDefault(), property.Name));
+                hasUnmappedProperties = true;
+            }
         }
 
         foreach (var rule in explicitRules)
@@ -137,8 +145,8 @@ public sealed class MapperGenerator : IIncrementalGenerator
                 invalidRules = true;
             }
         }
-        if (invalidRules)
-            return;
+        if (invalidRules || hasUnmappedProperties)
+            return false;
 
         var viableConstructors = destinationType.InstanceConstructors
             .Where(static c => c.DeclaredAccessibility == Accessibility.Public)
@@ -147,7 +155,7 @@ public sealed class MapperGenerator : IIncrementalGenerator
         if (viableConstructors.Length != 1)
         {
             context.ReportDiagnostic(Diagnostic.Create(Construction, method.Locations.FirstOrDefault(), destinationType.ToDisplayString()));
-            return;
+            return false;
         }
 
         var constructor = viableConstructors[0];
@@ -157,12 +165,12 @@ public sealed class MapperGenerator : IIncrementalGenerator
             if (!IsCompatible(compilation, sourceProperty.Type, parameter.Type))
             {
                 context.ReportDiagnostic(Diagnostic.Create(Incompatible, parameter.Locations.FirstOrDefault(), sourceProperty.Name, parameter.Name));
-                return;
+                return false;
             }
             if (CanBeNull(sourceProperty.Type) && !CanBeNull(parameter.Type))
             {
                 context.ReportDiagnostic(Diagnostic.Create(Nullable, sourceProperty.Locations.FirstOrDefault(), sourceProperty.Name, parameter.Name));
-                return;
+                return false;
             }
         }
 
@@ -174,12 +182,12 @@ public sealed class MapperGenerator : IIncrementalGenerator
             if (!IsCompatible(compilation, sourceProperty.Type, property.Type))
             {
                 context.ReportDiagnostic(Diagnostic.Create(Incompatible, property.Locations.FirstOrDefault(), sourceName, property.Name));
-                return;
+                return false;
             }
             if (CanBeNull(sourceProperty.Type) && !CanBeNull(property.Type))
             {
                 context.ReportDiagnostic(Diagnostic.Create(Nullable, sourceProperty.Locations.FirstOrDefault(), sourceName, property.Name));
-                return;
+                return false;
             }
         }
 
@@ -209,6 +217,7 @@ public sealed class MapperGenerator : IIncrementalGenerator
         else
             output.AppendLine(");");
         output.AppendLine("    }").AppendLine();
+        return true;
     }
 
     private static IPropertySymbol? FindSourceForConstructorParameter(
@@ -245,5 +254,5 @@ public sealed class MapperGenerator : IIncrementalGenerator
     private static string Escape(string identifier) => SyntaxFacts.GetKeywordKind(identifier) != SyntaxKind.None ? "@" + identifier : identifier;
 
     private static string HintName(INamedTypeSymbol mapper) => mapper.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
-        .Replace("global::", string.Empty, StringComparison.Ordinal).Replace('<', '_').Replace('>', '_').Replace('.', '_') + ".g.cs";
+        .Replace("global::", string.Empty).Replace('<', '_').Replace('>', '_').Replace('.', '_') + ".g.cs";
 }

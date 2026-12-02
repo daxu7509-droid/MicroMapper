@@ -8,6 +8,8 @@ Test internal mapping-model construction, conversion selection, nullability anal
 ### Generator tests
 Compile small consumer snippets with the generator attached. Assert generated code compiles and diagnostics are correct.
 
+The initial generator test project is `tests/MicroMapper.Generator.Tests`. Keep tests focused on observable generated output, successful consumer compilation, and diagnostic IDs/messages/locations. Test-only packages must remain isolated from published runtime packages.
+
 ### Integration tests
 Use a separate consumer project to validate package/analyzer references and actual generated mapper usage.
 

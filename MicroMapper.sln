@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroMapper.Generator", "sr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroMapper.Sample", "samples\MicroMapper.Sample\MicroMapper.Sample.csproj", "{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroMapper.Generator.Tests", "tests\MicroMapper.Generator.Tests\MicroMapper.Generator.Tests.csproj", "{C2CF4F9D-7FF9-48D5-A736-0E97CD103589}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,5 +28,9 @@ Global
 		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9480B0F4-A991-4F32-BE68-11CF3B4B13BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2CF4F9D-7FF9-48D5-A736-0E97CD103589}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2CF4F9D-7FF9-48D5-A736-0E97CD103589}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2CF4F9D-7FF9-48D5-A736-0E97CD103589}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2CF4F9D-7FF9-48D5-A736-0E97CD103589}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

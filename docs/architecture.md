@@ -35,6 +35,8 @@ Do not create every project immediately. Start with the smallest structure that 
 
 ### MicroMapper.Generator
 - Roslyn incremental source generator.
+- Initially target .NET 10 for the generator assembly and reference Roslyn as a private build dependency. This limits analyzer loading to compatible .NET 10 compiler hosts; validate that toolchain and revisit host compatibility if broader support is required.
+- Pack the generator assembly under `analyzers/dotnet/cs`; it is not a runtime reference of generated applications.
 - Reads mapping declarations and semantic type information.
 - Validates source/destination member compatibility.
 - Emits deterministic C# implementation code.
